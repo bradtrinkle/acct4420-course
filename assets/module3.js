@@ -8,7 +8,7 @@
   ];
   const CLAIM_VERDICTS = ["Supported by the source","Wrong or not supported by the source","The number is supported, but the explanation is missing or wrong"];
   const VERDICTS = ["Matches the source","Matches the source, but on the wrong side or the wrong type","Amount differs from the source","Not in the source"];
-  const STEP_NAMES = ["Brief","Try","Learn","Ethics","Draft","Mastery","Quiz","Reflect"];
+  const STEP_NAMES = ["Brief","Try","Learn","Ethics","Attempt","Mastery","Quiz","Reflect"];
   const P = "m3.";
   const $ = (s,r=document)=>r.querySelector(s), $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
   const esc = s => String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");

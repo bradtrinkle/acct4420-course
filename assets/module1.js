@@ -12,7 +12,7 @@
     {n:10,t:"Analyze employee salary and performance files to support layoff planning",team:"Human Resources and Finance",req:true}
   ];
   const CATS = ["AI does it well","AI helps, a person checks","AI assists, a person decides"];
-  const STEP_NAMES = ["Brief","Try","Learn","Ethics","Draft","Mastery","Quiz","Reflect"];
+  const STEP_NAMES = ["Brief","Try","Learn","Ethics","Attempt","Mastery","Quiz","Reflect"];
   const $ = (s,r=document)=>r.querySelector(s), $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
   const esc = s => String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   const words = s => (String(s).trim().match(/\S+/g)||[]).length;

@@ -11,7 +11,7 @@
   ];
   const DECISIONS = ["Keep","Generalize","Remove"];
   const VERDICTS = ["Matches the data","Does not match the data","Not in the data"];
-  const STEP_NAMES = ["Brief","Try","Learn","Ethics","Draft","Mastery","Quiz","Reflect"];
+  const STEP_NAMES = ["Brief","Try","Learn","Ethics","Attempt","Mastery","Quiz","Reflect"];
   const P = "m2.";
   const $ = (s,r=document)=>r.querySelector(s), $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
   const esc = s => String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
