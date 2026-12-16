@@ -53,7 +53,8 @@
   <h2 id="h2s">Step 2 · Try it first <span class="time">· 0.5 hr</span></h2>
   <div class="jordan"><div class="face" aria-hidden="true">JR</div><div class="bubble"><b class="who">Jordan</b>Before I teach you anything, try something. <b>Open Claude and ask whether Velox claimed the right deduction</b>, using only the IRS letter below. Write your own request in your own words, and ask Claude to answer as best it can, from memory (tell it <b>not to search the web</b>), and to say which rules it is relying on. The point is to see what AI does with only a letter and nothing else.</div></div>
   <div class="card">
-    <h3>Words you need</h3>
+    <details class="refresher"><summary><b>Word list for this module</b> (open if you want a refresher)</summary>
+    
     <table class="t"><tr><th>Word</th><th>What it means here</th></tr>
     <tr><td><b>IRS</b></td><td>The Internal Revenue Service, the U.S. agency that collects federal taxes. It sends letters called notices to ask questions about a tax return.</td></tr>
     <tr><td><b>Deduction</b></td><td>An amount a company subtracts from its income before computing the tax it owes. A bigger deduction means less tax now.</td></tr>
@@ -70,6 +71,14 @@
     <tr><td><b>Source Packet</b></td><td>A short set of numbered source notes (S1 to S8) for this module: word-for-word excerpts from IRS documents, plus facts about Velox. You get it in Step 5. You do not need it in this step.</td></tr>
     <tr><td><b>Equipment schedule</b></td><td>(The IRS letter calls it the depreciation schedule; it is the same list.) The list of the nine equipment items with their cost, contract date, and in-service date. You get it in Step 5. You do not need it in this step.</td></tr></table>
     <p class="hint">All amounts on this page are in dollars unless a line says otherwise.</p>
+  </details>
+  </div>
+  <div class="card">
+    <details class="refresher"><summary><b>Concept refresher: Depreciation, and why dates and sources matter</b> (optional)</summary>
+    <p>When a company buys equipment that lasts several years, tax rules usually do not let it deduct the whole cost at once. It deducts the cost gradually over several years: that is <b>depreciation</b>. Some rules let a company take a larger share in the first year (<b>bonus depreciation</b> and <b>Section 179</b>). A bigger deduction now means smaller deductions later, so over the years the total deducted is still the cost of the equipment, only earlier or later.</p>
+    <p>Whether a rule applies often depends on <b>dates</b>: when the company signed a binding contract to buy the equipment, and when the equipment was placed in service. That is why tax professionals work from <b>authorities</b> (the law, regulations, IRS notices) and cite them. The answer depends on the exact words and the exact dates, so you open the source and do not rely on memory or on what an AI says.</p>
+    <p><b>A small made-up example</b> (not the Velox equipment). Two identical machines cost the same. A made-up rule applies only to machines bought under a contract signed before July 1. One machine was ordered in March and the other in September, so the rule applies to one and not the other. The dates, and the source for the rule, belong in the memo.</p>
+    </details>
   </div>
   <div class="card">
     <h3>How to do this</h3>
@@ -314,7 +323,7 @@ Please respond by November 9, 2026. If we do not hear from you by that date, we 
     <ol class="steps-list">
       <li><b>Choose two findings</b> from Claude's answers in Part 3 or Part 4 (the final versions you pasted there) that matter most to Grace. A finding is a number or a claim, for example "the items with contract dates before a cutoff date add up to $1,000,000" (a made-up value, not Velox's) or "source S2 says the first-year share for older property is 40 percent." Choose two different findings, and make at least one of them a number.</li>
       <li><b>Open the files</b>: the equipment schedule in Excel or Google Sheets, and the Source Packet in a text editor (use <b>Ctrl+F</b>, or <b>Cmd+F</b> on a Mac, to find words). <b>Do not ask AI to check them.</b></li>
-      <li>For each finding, <b>do the checking yourself</b>. For a number: <b>filter or sort</b> the schedule by contract date, use <b>SUMIF</b> to add up costs by contract date (for example, <b>=SUMIF(E2:E10,"<2025-01-20",D2:D10)</b> if your dates are real Excel dates compared with <b>DATE(2025,1,20)</b>, or just filter and add by eye), and compute the deduction by hand: 40 percent of the cost, plus 14.29 percent of the cost that remains. <b>The item with the blank contract date will not be counted either way</b>, so your totals will not add up to the full cost until you add it back yourself. For a claim about a source: <b>find the label in the packet</b> and read whether it says what Claude says it says. <b>Compare your result</b> with what Claude said. Then <b>decide what to do about it</b>.</li>
+      <li>For each finding, <b>do the checking yourself</b>. For a number: <b>filter or sort</b> the schedule by contract date, use <b>SUMIF</b> to add up costs by contract date (for example, <b>=SUMIF(E2:E10,"&lt;"&amp;DATE(2025,1,20),D2:D10)</b> adds the costs in column D for contracts signed before January 20, 2025; it works when Excel shows the contract dates as real dates, which line up on the right side of the cell. If it returns 0, filter column E by date and add the costs by eye), and compute the deduction by hand: 40 percent of the cost, plus 14.29 percent of the cost that remains. <b>The item with the blank contract date will not be counted either way</b>, so your totals will not add up to the full cost until you add it back yourself. For a claim about a source: <b>find the label in the packet</b> and read whether it says what Claude says it says. <b>Compare your result</b> with what Claude said. Then <b>decide what to do about it</b>.</li>
     </ol>
   </div>
   <div id="vrows"></div>
