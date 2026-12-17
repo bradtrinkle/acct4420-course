@@ -2,13 +2,23 @@
   --cardinal:#C8102E; --cardinal-dark:#9B0C23; --gold:#F1BE48; --gold-soft:#FDF2D3;
   --ink:#1D1D1F; --muted:#5C5C66; --line:#E6E0D6; --bg:#FBF8F3; --card:#fff;
   --good:#1F7A4D; --good-bg:#E6F4EC; --warn:#8A5A00; --warn-bg:#FFF3D6; --bad:#A3202F; --bad-bg:#FCE9EB;
-  --radius:16px; --shadow:0 6px 24px rgba(40,20,20,.08);
+  --ring:#9B0C23; --field:#85806F; --radius:16px; --shadow:0 6px 24px rgba(40,20,20,.08);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:110px;scroll-padding-bottom:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 a{color:var(--cardinal-dark)}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+/* White halo so the dark ring stays visible on any background (buttons keep their own 3D shadow). */
+:is(a,input,select,textarea,summary,.dot,[tabindex]):not(.btn):focus-visible{box-shadow:0 0 0 2px #fff}
+/* On the dark red bars the ring is gold, which has 3.4:1 or more there. */
+.topbar :focus-visible,footer :focus-visible,.hero :focus-visible{outline-color:var(--gold);box-shadow:none}
+main:focus{outline:none}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:#fff;color:var(--cardinal-dark);font-weight:700;padding:10px 16px;border:3px solid var(--ring);border-radius:10px;text-decoration:none}
+.skip-link:focus{top:10px}
+.tbl-wrap{max-width:100%;overflow-x:auto}
+h2.card-title{font-size:20px;line-height:1.3;margin:0 0 8px}
 .wrap{max-width:980px;margin:0 auto;padding:0 20px}
 .topbar{background:var(--cardinal);color:#fff;border-bottom:5px solid var(--gold)}
 .topbar .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
@@ -37,7 +47,8 @@ h3{font-size:20px;margin:0 0 8px}
 .grid.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--gold-soft);color:#5a4200}
 .path{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.path li{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.path li{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.path li>div{flex:1 1 180px;min-width:0}
 .path .num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--cardinal);color:#fff;font-weight:800;display:grid;place-items:center}
 .path li.locked .num{background:#cfc8bb}
 .path li.locked{opacity:.7}
@@ -67,14 +78,14 @@ h3{font-size:20px;margin:0 0 8px}
 .turn{background:#fff;border:2px dashed var(--cardinal);border-radius:var(--radius);padding:16px 18px;margin:18px 0}
 .turn .tag{display:inline-block;background:var(--cardinal);color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin-bottom:8px}
 .choices{display:grid;gap:8px;margin:10px 0}
-.choice{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
+.choice{text-align:left;background:#fff;border:2px solid var(--field);border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
 .choice:hover{border-color:var(--cardinal)}
 .choice.right{border-color:var(--good);background:var(--good-bg)}
 .choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
 .fb{margin-top:8px;padding:10px 14px;border-radius:12px;font-size:16px;display:none}
 .fb.show{display:block}.fb.ok{background:var(--good-bg);color:#14432b}.fb.no{background:var(--bad-bg);color:#6d1520}
 label.lbl{display:block;font-weight:700;margin:12px 0 4px}
-textarea,input[type=text],select{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea,input[type=text],input[type=password],input[type=number],input:not([type]),select{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--field);border-radius:12px;background:#fff;color:var(--ink)}
 textarea{min-height:90px;resize:vertical}
 textarea:focus,input:focus,select:focus{border-color:var(--cardinal)}
 .hint{color:var(--muted);font-size:14.5px}

@@ -86,7 +86,7 @@ window.VeloxQC=(function(){
           m.style.zIndex = "10000";
           m.innerHTML = '<div class="bk-modal-box"><h2 style="margin-top:0">Reviewer mode</h2><p><b>Type the reviewer password</b> your instructor gave you, then <b>click Open</b>. If you are a student taking the course, <b>click Cancel</b> and work through the steps in order.</p>' +
             '<p><label for="rvPw" class="lbl">Reviewer password</label><input type="password" id="rvPw" autocomplete="off" style="width:100%"></p><p id="rvMsg" role="alert" style="color:#C8102E;min-height:1.4em"></p>' +
-            '<p style="margin-bottom:0"><button type="button" class="btn btn-red" id="rvGo">Open</button> <button type="button" class="btn btn-ghost btn-sm" id="rvNo">Cancel</button></p></div>';
+            '<p style="margin-bottom:0"><button type="button" class="btn btn-red" id="rvGo">Open</button> <button type="button" class="btn btn-ghost btn-sm" id="rvNo" data-dismiss>Cancel</button></p></div>';
           document.body.appendChild(m);
           const pw = m.querySelector("#rvPw"); pw.focus();
           const go = async ()=>{
@@ -145,9 +145,9 @@ window.VeloxQC=(function(){
   function manualCopy(text){
     let m = document.getElementById("copyFallback");
     if(m) m.remove();
-    m = document.createElement("div"); m.id = "copyFallback"; m.setAttribute("role","dialog"); m.setAttribute("aria-label","Copy this text");
+    m = document.createElement("div"); m.id = "copyFallback"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label","Copy this text");
     m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
-    m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:18px"><p style="margin:0 0 8px"><b>Your browser blocked automatic copying.</b> The text below is already selected. Press <b>Ctrl+C</b> (Windows) or <b>Cmd+C</b> (Mac), or on a phone touch and hold it and choose Copy. Then close this box.</p><textarea readonly style="width:100%;height:240px;font:14px/1.4 monospace"></textarea><p style="margin:10px 0 0;text-align:right"><button type="button" class="btn btn-red btn-sm">Close</button></p></div>';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:18px"><p style="margin:0 0 8px"><b>Your browser blocked automatic copying.</b> The text below is already selected. Press <b>Ctrl+C</b> (Windows) or <b>Cmd+C</b> (Mac), or on a phone touch and hold it and choose Copy. Then close this box.</p><textarea readonly style="width:100%;height:240px;font:14px/1.4 monospace"></textarea><p style="margin:10px 0 0;text-align:right"><button type="button" data-dismiss class="btn btn-red btn-sm">Close</button></p></div>';
     document.body.appendChild(m);
     const ta = m.querySelector("textarea"); ta.value = text; ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
     m.querySelector("button").addEventListener("click", ()=>m.remove());
@@ -380,7 +380,7 @@ window.VeloxQC=(function(){
       '<p>' + (paused
         ? "Chrome needs your permission again before it can keep saving your work to your file. <b>Click the red button below.</b> Chrome then shows a small box about <code>acct4420-progress.json</code> with three choices. <b>Click Allow on every visit</b> (the choice that covers future visits). Do not click the \"this time\" choice, or Chrome will ask you again next time."
         : "Everything you type in this course is kept in this browser only. <b>If auto-save is off, you can lose your work.</b> It takes about 30 seconds to turn on: <b>click the red button, choose the Documents folder (or another plain folder you will not delete), and click Save</b>. If Chrome asks about permission afterward, choose <b>Allow on every visit</b>.") + '</p>' +
-      '<p style="margin-bottom:0"><button type="button" class="btn btn-red" id="bkStartGo">' + (paused ? "Resume auto-save" : "Turn on auto-save") + '</button> <button type="button" class="btn btn-ghost btn-sm" id="bkStartLater">Not now (not recommended)</button></p></div>';
+      '<p style="margin-bottom:0"><button type="button" class="btn btn-red" id="bkStartGo">' + (paused ? "Resume auto-save" : "Turn on auto-save") + '</button> <button type="button" class="btn btn-ghost btn-sm" id="bkStartLater" data-dismiss>Not now (not recommended)</button></p></div>';
     document.body.appendChild(m);
     const close = () => { m.remove(); };
     m.querySelector("#bkStartGo").addEventListener("click", async ()=>{ close(); await (paused ? resumeAuto() : enableAuto()); });
@@ -488,4 +488,117 @@ window.VeloxQC=(function(){
     if(autoState!=="on" && sysGet("dirty")==="1" && hasRealWork()){ e.preventDefault(); e.returnValue = ""; }
   });
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", buildBackupUi); else buildBackupUi();
+})();
+
+
+/* Accessibility helpers (added Dec 2026): dialogs, announcements, step headings, scroll boxes, labels.
+   Everything here is idempotent and runs from one MutationObserver, so the module scripts need no changes. */
+(function(){
+  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
+  const vis = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+  let userActed = false, hadModal = false, live = null, enhancing = false, queued = false;
+  const pending = new Set();
+  ["pointerdown","keydown"].forEach(t => document.addEventListener(t, ()=>{ userActed = true; }, true));
+
+  /* ---- dialogs: keep focus inside, Esc closes, background inert, focus goes back afterwards ---- */
+  const topModal = () => { const a = Array.from(document.querySelectorAll('[role=dialog][aria-modal=true]')).filter(vis); return a[a.length-1] || null; };
+  const outside = [];
+  document.addEventListener("focusin", e=>{ if(!e.target.closest || !e.target.closest('[role=dialog][aria-modal=true]')){ outside.push(e.target); if(outside.length > 8) outside.shift(); } });
+  document.addEventListener("keydown", e=>{
+    const m = topModal(); if(!m) return;
+    if(e.key === "Escape"){ const d = m.querySelector('[data-dismiss]'); if(d){ e.preventDefault(); d.click(); } return; }
+    if(e.key !== "Tab") return;
+    const f = Array.from(m.querySelectorAll(FOCUSABLE)).filter(vis);
+    if(!f.length){ e.preventDefault(); return; }
+    const first = f[0], last = f[f.length-1], a = document.activeElement;
+    if(!m.contains(a)){ e.preventDefault(); first.focus(); }
+    else if(e.shiftKey && a === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && a === last){ e.preventDefault(); first.focus(); }
+  }, true);
+  function syncModal(){
+    const m = topModal();
+    Array.from(document.body.children).forEach(c=>{
+      if(/^(SCRIPT|STYLE|LINK)$/.test(c.tagName) || c.id === "sr-live" || (m && (c === m || c.contains(m)))) return;
+      if(m){ if(!c.inert){ c.inert = true; c.setAttribute("data-a11y-inert",""); } }
+      else if(c.hasAttribute("data-a11y-inert")){ c.inert = false; c.removeAttribute("data-a11y-inert"); }
+    });
+    if(m && !m.contains(document.activeElement)){ const f = Array.from(m.querySelectorAll(FOCUSABLE)).filter(vis)[0]; if(f) f.focus(); }
+    if(!m && hadModal){
+      // Most recent element that is still on the page (a temporary copy box may have been removed meanwhile).
+      let t = null; for(let i = outside.length - 1; i >= 0 && !t; i--){ const c = outside[i]; if(c !== document.body && document.contains(c) && vis(c)) t = c; }
+      if(!t){ t = document.querySelector("h1"); if(t) t.setAttribute("tabindex","-1"); }
+      if(t) t.focus({preventScroll:true});
+    }
+    hadModal = !!m;
+  }
+
+  /* ---- announcements: quick-check feedback and toasts ---- */
+  function announce(txt){
+    if(!live){ live = document.createElement("div"); live.id = "sr-live"; live.className = "sr-only"; live.setAttribute("role","status"); live.setAttribute("aria-live","polite"); live.setAttribute("aria-atomic","true"); document.body.appendChild(live); }
+    live.textContent = ""; setTimeout(()=>{ live.textContent = txt; }, 60);
+  }
+  let annTimer = null;
+  function queueAnnounce(el){
+    pending.add(el);
+    clearTimeout(annTimer);
+    annTimer = setTimeout(()=>{ const t = Array.from(pending).map(x=>(x.textContent||"").replace(/\s+/g," ").trim()).filter(Boolean); pending.clear(); if(t.length) announce(t.join(" ")); }, 80);
+  }
+  document.addEventListener("click", e=>{
+    const c = e.target.closest && e.target.closest(".choice");
+    if(c && c.parentElement) c.parentElement.querySelectorAll(".choice").forEach(x=>x.setAttribute("aria-pressed", x===c ? "true" : "false"));
+  });
+
+  /* ---- step headings, step dot names, scroll boxes, new-tab notice ---- */
+  function enhance(){
+    enhancing = true;
+    document.querySelectorAll("#dots .dot").forEach(d=>{
+      // Visible text stays "1 Brief"; hidden words add "Step" and the state so the name reads "Step 1 Brief (current step)".
+      let pre = d.querySelector("[data-a11y-pre]"), st = d.querySelector("[data-a11y-state]");
+      if(!pre){ pre = document.createElement("span"); pre.className = "sr-only"; pre.setAttribute("data-a11y-pre",""); pre.textContent = "Step "; d.insertBefore(pre, d.firstChild); }
+      if(!st){ st = document.createElement("span"); st.className = "sr-only"; st.setAttribute("data-a11y-state",""); d.appendChild(st); }
+      const txt = d.getAttribute("aria-current")==="step" ? " (current step)" : d.disabled ? " (not available yet)" : d.classList.contains("done") ? " (done)" : "";
+      if(st.textContent !== txt) st.textContent = txt;
+    });
+    document.querySelectorAll("table.t").forEach(t=>{
+      if(!t.parentElement.classList.contains("tbl-wrap")){ const w = document.createElement("div"); w.className = "tbl-wrap"; t.parentNode.insertBefore(w, t); w.appendChild(t); }
+    });
+    const scrollable = (el, label)=>{
+      if(!vis(el)) return;
+      const over = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+      if(over && !el.hasAttribute("tabindex")){ el.setAttribute("tabindex","0"); el.setAttribute("role","region"); el.setAttribute("aria-label", label); el.setAttribute("data-a11y-scroll",""); }
+      else if(!over && el.hasAttribute("data-a11y-scroll")){ el.removeAttribute("tabindex"); el.removeAttribute("role"); el.removeAttribute("aria-label"); el.removeAttribute("data-a11y-scroll"); }
+    };
+    const boxes = Array.from(document.querySelectorAll(".copybox"));
+    boxes.forEach((b,i)=>{
+      const sm = b.closest("details") && b.closest("details").querySelector("summary");
+      scrollable(b, (sm ? sm.textContent.trim() + ": " : "") + "text that the Copy button copies, box " + (i+1) + " (use the arrow keys to scroll)");
+    });
+    const wraps = Array.from(document.querySelectorAll(".tbl-wrap"));
+    wraps.forEach((w,i)=>scrollable(w, "Table " + (i+1) + " (use the arrow keys to scroll sideways)"));
+    document.querySelectorAll('a[target="_blank"]').forEach(a=>{
+      if(!/new tab/i.test(a.textContent) && !a.querySelector("[data-nt]")){ const s = document.createElement("span"); s.className = "sr-only"; s.setAttribute("data-nt",""); s.textContent = " (opens in a new tab)"; a.appendChild(s); }
+    });
+    syncModal();
+    enhancing = false;
+  }
+  function schedule(){ if(queued) return; queued = true; requestAnimationFrame(()=>{ queued = false; enhance(); obs.takeRecords(); }); }
+  const obs = new MutationObserver(recs=>{
+    if(enhancing) return;
+    let changed = false;
+    recs.forEach(r=>{
+      const t = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+      if(!t || t.id === "sr-live" || (t.closest && t.closest("#sr-live"))) return;
+      changed = true;
+      const fb = t.closest && t.closest(".fb.show, .toast.show");
+      if(fb) queueAnnounce(fb);
+      if(r.type === "attributes" && r.attributeName === "class" && t.classList.contains("step") && t.classList.contains("active") && !/(^|\s)active(\s|$)/.test(r.oldValue || "") && userActed){
+        const h = t.querySelector("h2"); if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+      }
+    });
+    if(changed) schedule();
+  });
+  function start(){ obs.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:["class","disabled","aria-current","open"], attributeOldValue:true}); enhance(); }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("load", schedule);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

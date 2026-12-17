@@ -23,7 +23,7 @@
   tasksEl.innerHTML = TASKS.map(t=>`
     <div class="task">
       <div class="n">${t.n}</div>
-      <div><b>${esc(t.t)}</b>${t.req?'<span class="req">REQUIRED TEST</span>':''}<div class="hint">${esc(t.team)}</div></div>
+      <div><b>${esc(t.t)}</b>${t.req?' <span class="req">REQUIRED TEST</span>':''}<div class="hint">${esc(t.team)}</div></div>
       <div class="row">
         <label class="lbl" for="sort${t.n}">Category</label>
         <select id="sort${t.n}" data-save="sort.${t.n}" data-req data-sel><option value="">Choose one…</option>${CATS.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
