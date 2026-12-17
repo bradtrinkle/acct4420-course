@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="topbar"><div class="wrap">
   <a class="brand" href="index.html">ACCT/MIS 4420 · 5420</a>
   <nav aria-label="Main"><a href="index.html">Home</a><a href="module-1.html" aria-current="page">Module 1</a><a href="module-2.html">Module 2</a><a href="module-3.html">Module 3</a><a href="module-4.html">Module 4</a><a href="module-5.html">Module 5</a><a href="module-6.html">Module 6</a><a href="module-7.html">Module 7</a><a href="module-8.html">Module 8</a><a href="module-9.html">Module 9</a><a href="module-10.html">Module 10</a><a href="policy.html">AI Policy</a><a href="technique-map.html">Technique Map</a></nav>
@@ -19,7 +20,7 @@
   <div class="steps-dots" id="dots"></div>
 </div></div>
 
-<main><div class="wrap">
+<main id="main" tabindex="-1"><div class="wrap">
 <span class="pill">Module 1 · Week 1 · Tallgrass Advisory training</span>
 <h1 style="margin:10px 0 4px">AI as a Capability</h1>
 <p class="hint">You will be able to describe what AI does well and where it fails, sort real finance tasks, test AI and check its output, and apply the Velox Responsible AI Policy. Plan for about 6.5 hours. Your progress saves automatically in this browser; check the Auto-save bar at the top of the page: it must say ON (green) each time you work.</p>
@@ -51,7 +52,7 @@
   <h2 id="h2s">Step 2 · Try it first <span class="time">· 0.75 hr</span></h2>
   <div class="jordan"><div class="face" aria-hidden="true">JR</div><div class="bubble"><b class="who">Jordan</b>Before I teach you anything, try something. <b>Open Claude</b> and ask it to do this one: <b>explain why Velox's gross margin fell from Q2 to Q3, using the figures below</b>. <b>Write your own request to Claude</b> (a prompt). Don't overthink it; the point is to see what happens. The button below copies only the data. (This is one of the 10 tasks you will sort in Step 5, so what you learn here will help you later.)</div></div>
   <div class="card">
-    <table class="t"><tr><th></th><th>Q2</th><th>Q3</th></tr>
+    <table class="t"><tr><th><span class="sr-only">Measure</span></th><th>Q2</th><th>Q3</th></tr>
     <tr><td>Revenue ($ millions)</td><td>352</td><td>338</td></tr>
     <tr><td>Cost of goods sold ($ millions)</td><td>246</td><td>250</td></tr>
     <tr><td>Cars sold</td><td>1,280</td><td>1,210</td></tr></table>
@@ -172,7 +173,7 @@ Your job is feedback, never answers.
 - Be encouraging and specific. Celebrate good AI use. Model the habit: "Great answer, now how do we prove it?"
 - Keep your written comments under 300 words. A short score list for the criteria does not count toward that limit.
 - End every reply by reminding the student that this is practice feedback and their instructor's grading process makes the final call.</div></details>
-  <div class="check"><input type="checkbox" data-save="s5.c4" data-req id="c4"><label for="c4">Find <b>Project knowledge</b> (or <b>Files</b>), click <b>+</b> or <b>Add content</b>, and upload these two files. First click each button below to download the file to your computer. If a file opens in the browser instead of downloading, right-click the button and choose <b>Save link as</b>. Look in your Downloads folder when you upload. (They are named <code>velox-responsible-ai-policy.md</code> and <code>module-1-rubric.md</code>), then upload both. The rubric is the grading table that is also shown at the bottom of Step 6:<br>
+  <div class="check"><input type="checkbox" data-save="s5.c4" data-req id="c4"><label for="c4">Find <b>Project knowledge</b> (or <b>Files</b>) and click <b>+</b> or <b>Add content</b>. You will upload two files: <code>velox-responsible-ai-policy.md</code> (the policy you read in Step 4) and <code>module-1-rubric.md</code> (the grading table that is also shown at the bottom of Step 6). <b>First click each button below</b> to download the file to your computer. If a file opens in the browser instead of downloading, right-click the button and choose <b>Save link as</b>. Then <b>upload both files</b> from your Downloads folder:<br>
     <a class="btn btn-ghost btn-sm" href="downloads/velox-responsible-ai-policy.md" download>Download policy file</a>
     <a class="btn btn-ghost btn-sm" href="downloads/module-1-rubric.md" download>Download rubric file</a></label></div>
   <div class="check"><input type="checkbox" data-save="s5.c5" data-req id="c5"><label for="c5">Start a chat in the project and type: <b>Hi Jordan, I'm ready for Module 1.</b> Jordan should greet you and ask for your draft. If not, reopen the project's instructions to confirm the text is there, and confirm both files are listed under Project knowledge.</label></div>
@@ -232,7 +233,7 @@ Your job is feedback, never answers.
 
   <h3 style="margin-top:22px">Part 4 · Memo to Priya Natarajan</h3>
   <p class="hint"><b>Limit: 350 words.</b> Format: start with To: Priya Natarajan, From: (your name), Subject: (your own). Then recommend where Velox finance should start using AI, with at least two specific recommendations. Refer to tasks by number and say which category you put each in.</p>
-  <textarea id="memo" data-save="s5.memo" style="min-height:200px" data-req></textarea>
+  <textarea id="memo" aria-label="Memo to Priya Natarajan" data-save="s5.memo" style="min-height:200px" data-req></textarea>
   <div class="hint" id="wc">0 words</div>
 
   <h3 style="margin-top:22px">Part 5 · AI use disclosure</h3>
