@@ -147,7 +147,7 @@ window.VeloxQC=(function(){
     if(m) m.remove();
     m = document.createElement("div"); m.id = "copyFallback"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label","Copy this text");
     m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
-    m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:18px"><p style="margin:0 0 8px"><b>Your browser blocked automatic copying.</b> The text below is already selected. Press <b>Ctrl+C</b> (Windows) or <b>Cmd+C</b> (Mac), or on a phone touch and hold it and choose Copy. Then close this box.</p><textarea readonly style="width:100%;height:240px;font:14px/1.4 monospace"></textarea><p style="margin:10px 0 0;text-align:right"><button type="button" data-dismiss class="btn btn-red btn-sm">Close</button></p></div>';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:18px"><p style="margin:0 0 8px"><b>Your browser blocked automatic copying.</b> The text below is already selected. Press <b>Ctrl+C</b> (Windows) or <b>Cmd+C</b> (Mac), or on a phone touch and hold it and choose Copy. Then close this box.</p><textarea readonly aria-label="Text to copy" style="width:100%;height:240px;font:14px/1.4 monospace"></textarea><p style="margin:10px 0 0;text-align:right"><button type="button" data-dismiss class="btn btn-red btn-sm">Close</button></p></div>';
     document.body.appendChild(m);
     const ta = m.querySelector("textarea"); ta.value = text; ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
     m.querySelector("button").addEventListener("click", ()=>m.remove());
@@ -345,10 +345,10 @@ window.VeloxQC=(function(){
   window.addEventListener("pagehide", ()=>{ if(autoState==="on") writeAuto(); });
 
   // Reminder shown on every module page, every visit: is automatic saving on?
-  const isCoursePage = () => !!document.querySelector("main .wrap") && (!!document.querySelector(".step") || !!document.getElementById("startBtn"));
+  const isCoursePage = () => !!document.querySelector("main > .wrap") && (!!document.querySelector(".step") || !!document.getElementById("startBtn"));
   function renderStatusBar(){
     if(!isCoursePage() || autoState==="none" || autoState==="init") return;
-    const host = document.querySelector("main .wrap");
+    const host = document.querySelector("main > .wrap");
     let bar = document.getElementById("bkBar");
     if(!bar){
       bar = document.createElement("div"); bar.id = "bkBar"; bar.setAttribute("role","status");
@@ -452,7 +452,7 @@ window.VeloxQC=(function(){
     refreshBackupUi();
     initAuto();
     // The course asks for Chrome or Edge on a computer; say so plainly on module pages in any other browser.
-    const host = document.querySelector("main .wrap");
+    const host = document.querySelector("main > .wrap");
     if(!FS_OK && host && document.querySelector(".step")){
       const n = document.createElement("div"); n.className = "bk-browser"; n.setAttribute("role","alert");
       n.innerHTML = "<b>Please switch browsers.</b> This course requires <b>Google Chrome or Microsoft Edge on a computer</b>. Your browser cannot save your work automatically, so you could lose it. <b>Open this page in Chrome or Edge.</b>";
@@ -577,6 +577,34 @@ window.VeloxQC=(function(){
     wraps.forEach((w,i)=>scrollable(w, "Table " + (i+1) + " (use the arrow keys to scroll sideways)"));
     document.querySelectorAll('a[target="_blank"]').forEach(a=>{
       if(!/new tab/i.test(a.textContent) && !a.querySelector("[data-nt]")){ const s = document.createElement("span"); s.className = "sr-only"; s.setAttribute("data-nt",""); s.textContent = " (opens in a new tab)"; a.appendChild(s); }
+    });
+    // Speaker labels: a hidden colon so "Jordan" and the message do not run together for a screen reader.
+    document.querySelectorAll(".jordan .bubble b.who, .cfo > b:first-child").forEach(w=>{
+      if(!w.querySelector("[data-a11y-sep]")){ const s = document.createElement("span"); s.className = "sr-only"; s.setAttribute("data-a11y-sep",""); s.textContent = ": "; w.appendChild(s); }
+    });
+    // Repeated fields (ten "Category" lists, five "Why?" boxes, ...): when a step has several fields with the same label,
+    // give each one a name that says which item it belongs to. The visible label text stays inside the name.
+    const labelOf = e => { const l = (e.id && document.querySelector('label[for="' + e.id + '"]')) || e.closest("label"); return l ? l.textContent.replace(/\s+/g, " ").trim() : ""; };
+    document.querySelectorAll(".step").forEach(st=>{
+      const groups = new Map();
+      st.querySelectorAll("input:not([type=hidden]),select,textarea").forEach(e=>{
+        if(e.hasAttribute("aria-label") && !e.hasAttribute("data-a11y-name")) return;
+        const n = labelOf(e); if(!n) return;
+        if(!groups.has(n)) groups.set(n, []);
+        groups.get(n).push(e);
+      });
+      groups.forEach((els, n)=>{
+        els.forEach((e, i)=>{
+          if(els.length < 2){ if(e.hasAttribute("data-a11y-name")){ e.removeAttribute("aria-label"); e.removeAttribute("data-a11y-name"); } return; }
+          let ctx = "";
+          const task = e.closest(".task"), num = task && task.querySelector(".n");
+          if(num) ctx = (document.getElementById("tasks") ? "Task " : "Item ") + num.textContent.trim();
+          if(!ctx){ const card = e.closest(".card"), h = card && card.querySelector("h3,h4"); if(h) ctx = h.textContent.replace(/\s+/g, " ").trim().slice(0, 60); }
+          if(!ctx) ctx = "Item " + (i + 1) + " of " + els.length;
+          const nm = ctx + ": " + n;
+          if(e.getAttribute("aria-label") !== nm){ e.setAttribute("aria-label", nm); e.setAttribute("data-a11y-name", ""); }
+        });
+      });
     });
     syncModal();
     enhancing = false;
