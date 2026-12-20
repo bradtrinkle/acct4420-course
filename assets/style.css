@@ -161,3 +161,4 @@ body{padding-bottom:56px}
   .topbar nav a{white-space:nowrap;padding:10px 12px}
 }
 .video-direct a{display:inline-block;padding:10px 4px}
+.bk-browser.bk-phone{background:var(--gold-soft);color:#3a2a00;border-color:#c99a2c}
