@@ -466,8 +466,17 @@ window.VeloxQC=(function(){
     // The course asks for Chrome or Edge on a computer; say so plainly on module pages in any other browser.
     const host = document.querySelector("main > .wrap");
     if(!FS_OK && host && document.querySelector(".step")){
-      const n = document.createElement("div"); n.className = "bk-browser"; n.setAttribute("role","alert");
-      n.innerHTML = "<b>Please switch browsers.</b> This course requires <b>Google Chrome or Microsoft Edge on a computer</b>. Your browser cannot save your work automatically, so you could lose it. <b>Open this page in Chrome or Edge.</b>";
+      const n = document.createElement("div"); n.className = "bk-browser";
+      // A phone or tablet is fine for watching and reading; the work itself happens on a computer.
+      const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if(phone){
+        n.className = "bk-browser bk-phone";
+        n.setAttribute("role","note");
+        n.innerHTML = "<b>You are on a phone or tablet.</b> Here you can <b>watch the video and read the page</b>. <b>Do the steps, build your Word file, and upload to Canvas on a computer</b> with Google Chrome or Microsoft Edge. Anything you click or type on this phone stays on this phone and will not show on your computer, so <b>start your steps on the computer</b>.";
+      } else {
+        n.setAttribute("role","alert");
+        n.innerHTML = "<b>Please switch browsers.</b> This course requires <b>Google Chrome or Microsoft Edge on a computer</b>. Your browser cannot save your work automatically, so you could lose it. <b>Open this page in Chrome or Edge.</b>";
+      }
       host.insertBefore(n, host.firstChild);
     }
   }
