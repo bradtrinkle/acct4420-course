@@ -102,8 +102,15 @@ window.VeloxQC=(function(){
   }catch(e){}
   window.videoHtml = function(url, title){
     const u = String(url).replace(/&/g,"&amp;").replace(/"/g,"&quot;");
-    if(/\.mp4(\?|$)/i.test(url)) return `<video controls playsinline preload="metadata" title="${title}"><source src="${u}" type="video/mp4">Your browser cannot play this video. Use the transcript button below instead.</video>`;
-    return `<iframe src="${u}" title="${title}" allowfullscreen></iframe>`;
+    // After the video is placed, add a plain link under it. If a phone, school network or browser will not play the
+    // video inside the page, students can open the MP4 directly (phones then use their own full-screen player).
+    setTimeout(function(){
+      const h = document.getElementById("videoHelp");
+      if(h && !h.querySelector(".video-direct")) h.insertAdjacentHTML("beforeend", ' <span class="video-direct">Video not playing? <a href="'+u+'" target="_blank" rel="noopener">Open the video by itself</a> (on a phone, <b>tap</b> the video, then the full-screen button).</span>');
+    }, 0);
+    // The poster is the first frame of the video. iPhones do not preload video, so without a poster they show a black box.
+    if(/\.mp4(\?|$)/i.test(url)) return `<video controls playsinline preload="metadata" poster="${u.replace(/\.mp4(\?|$)/i, "-poster.jpg$1")}" title="${title}"><source src="${u}" type="video/mp4">Your browser cannot play this video. Use the transcript button below instead.</video>`;
+    return `<iframe src="${u}" title="${title}" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
   };
   window.toast = function(msg){
     let t = document.querySelector(".toast");
