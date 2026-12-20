@@ -102,9 +102,21 @@ window.VeloxQC=(function(){
   }catch(e){}
   window.videoHtml = function(url, title){
     const u = String(url).replace(/&/g,"&amp;").replace(/"/g,"&quot;");
-    if(/\.mp4(\?|$)/i.test(url)) return `<video controls playsinline preload="metadata" title="${title}"><source src="${u}" type="video/mp4">Your browser cannot play this video. Use the transcript button below instead.</video>`;
-    return `<iframe src="${u}" title="${title}" allowfullscreen></iframe>`;
+    // After the video is placed, add a plain link under it. If a phone, school network or browser will not play the
+    // video inside the page, students can open the MP4 directly (phones then use their own full-screen player).
+    setTimeout(function(){
+      const h = document.getElementById("videoHelp");
+      if(h && !h.querySelector(".video-direct")) h.insertAdjacentHTML("beforeend", ' <span class="video-direct">Video not playing? <a href="'+u+'" target="_blank" rel="noopener">Open the video by itself</a> (on a phone, <b>tap</b> the video, then the full-screen button).</span>');
+    }, 0);
+    // The poster is the first frame of the video. iPhones do not preload video, so without a poster they show a black box.
+    if(/\.mp4(\?|$)/i.test(url)) return `<video controls playsinline preload="metadata" poster="${u.replace(/\.mp4(\?|$)/i, "-poster.jpg$1")}" title="${title}"><source src="${u}" type="video/mp4">Your browser cannot play this video. Use the transcript button below instead.</video>`;
+    return `<iframe src="${u}" title="${title}" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
   };
+  document.addEventListener("DOMContentLoaded", function(){
+    // On phones the menu is one swipeable row; start it scrolled to the current page.
+    const cur = document.querySelector('.topbar nav a[aria-current="page"]');
+    if(cur && window.innerWidth <= 600) cur.parentElement.scrollLeft = Math.max(0, cur.offsetLeft - 20);
+  });
   window.toast = function(msg){
     let t = document.querySelector(".toast");
     if(!t){ t = document.createElement("div"); t.className="toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
@@ -147,7 +159,7 @@ window.VeloxQC=(function(){
     if(m) m.remove();
     m = document.createElement("div"); m.id = "copyFallback"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label","Copy this text");
     m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
-    m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:18px"><p style="margin:0 0 8px"><b>Your browser blocked automatic copying.</b> The text below is already selected. Press <b>Ctrl+C</b> (Windows) or <b>Cmd+C</b> (Mac), or on a phone touch and hold it and choose Copy. Then close this box.</p><textarea readonly aria-label="Text to copy" style="width:100%;height:240px;font:14px/1.4 monospace"></textarea><p style="margin:10px 0 0;text-align:right"><button type="button" data-dismiss class="btn btn-red btn-sm">Close</button></p></div>';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:18px"><p style="margin:0 0 8px"><b>Your browser blocked automatic copying.</b> The text below is already selected. Press <b>Ctrl+C</b> (Windows) or <b>Cmd+C</b> (Mac), or on a phone touch and hold it and choose Copy. Then close this box.</p><textarea readonly aria-label="Text to copy" style="width:100%;height:240px;font:16px/1.4 monospace"></textarea><p style="margin:10px 0 0;text-align:right"><button type="button" data-dismiss class="btn btn-red btn-sm">Close</button></p></div>';
     document.body.appendChild(m);
     const ta = m.querySelector("textarea"); ta.value = text; ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
     m.querySelector("button").addEventListener("click", ()=>m.remove());
@@ -159,7 +171,7 @@ window.VeloxQC=(function(){
     }catch(e){}
     try{
       const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly","");
-      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta);
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px"; document.body.appendChild(ta);
       ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
       const ok = document.execCommand("copy"); ta.remove();
       if(ok){ toast("Copied!"); return true; }
